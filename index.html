@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bear Market Warning Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5e6875;
+      --line: #d9dde3;
+      --panel: #ffffff;
+      --back: #f4f6f8;
+      --green: #178752;
+      --amber: #c77d05;
+      --red: #c83232;
+      --navy: #20304a;
+      --cyan: #157f97;
+      --shadow: 0 14px 34px rgba(22, 31, 44, .11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(32, 48, 74, .08), rgba(21, 127, 151, .06) 34%, rgba(200, 50, 50, .08) 100%),
+        var(--back);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      border-bottom: 1px solid rgba(23, 32, 42, .1);
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--navy), var(--red));
+      box-shadow: inset 0 -8px 18px rgba(0, 0, 0, .18);
+      flex: 0 0 auto;
+    }
+
+    .mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.3vw, 1.75rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .91rem;
+    }
+
+    .date-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .lang-toggle {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-weight: 760;
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .lang-toggle:hover {
+      border-color: #9ea7b3;
+    }
+
+    .nav-tabs {
+      max-width: 1180px;
+      margin: -6px auto 0;
+      padding: 0 22px 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 11px;
+      text-decoration: none;
+      font-weight: 750;
+      font-size: .9rem;
+    }
+
+    .nav-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 22px 42px;
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(23, 32, 42, .11);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .score-panel {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 750;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: #fff;
+      background: var(--red);
+      font-size: .82rem;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .gauge-wrap {
+      display: grid;
+      place-items: center;
+      padding: 6px 0 0;
+    }
+
+    .gauge {
+      width: min(290px, 100%);
+      aspect-ratio: 1.7;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gauge svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .gauge-number {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3px;
+      text-align: center;
+    }
+
+    .gauge-number strong {
+      display: block;
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .gauge-number span {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .score-copy {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .facts {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 110px;
+      background: #fbfcfd;
+    }
+
+    .fact strong {
+      display: block;
+      font-size: 1.7rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .fact span {
+      color: var(--muted);
+      line-height: 1.42;
+      font-size: .95rem;
+    }
+
+    .bar-figure {
+      display: grid;
+      gap: 9px;
+    }
+
+    .bar-track {
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green) 0 29%, var(--amber) 30% 69%, var(--red) 70% 100%);
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+    }
+
+    .bar-marker {
+      position: absolute;
+      top: -6px;
+      width: 4px;
+      height: 34px;
+      border-radius: 99px;
+      background: #111827;
+      transform: translateX(-2px);
+      left: 71.4%;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .section-title {
+      margin: 28px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0;
+    }
+
+    .method-count {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .light-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      min-height: 145px;
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+
+    .light-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(23, 32, 42, .12);
+    }
+
+    .light-card.red {
+      border-color: rgba(200, 50, 50, .35);
+    }
+
+    .light-card.amber {
+      border-color: rgba(199, 125, 5, .38);
+    }
+
+    .light-card.green {
+      border-color: rgba(23, 135, 82, .38);
+    }
+
+    .light-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .light {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 5px rgba(23, 32, 42, .06);
+    }
+
+    .red .light {
+      background: var(--red);
+    }
+
+    .amber .light {
+      background: var(--amber);
+    }
+
+    .green .light {
+      background: var(--green);
+    }
+
+    .light-card h3 {
+      margin: 0;
+      font-size: .98rem;
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+
+    .light-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.38;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+      gap: 18px;
+    }
+
+    .explain {
+      padding: 21px;
+    }
+
+    .explain h2,
+    .source h2 {
+      margin-bottom: 12px;
+    }
+
+    .explain p,
+    .source p {
+      color: var(--muted);
+      line-height: 1.58;
+      margin: 0 0 12px;
+    }
+
+    .formula {
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      border-radius: 8px;
+      padding: 13px;
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .formula code {
+      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      color: var(--navy);
+      white-space: normal;
+    }
+
+    .source {
+      padding: 21px;
+    }
+
+    .sources {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .sources a {
+      color: #0e6882;
+      font-weight: 700;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toggle {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 38px;
+    }
+
+    .toggle:hover {
+      border-color: #9ea7b3;
+    }
+
+    @media (max-width: 1060px) {
+      .overview,
+      .details {
+        grid-template-columns: 1fr;
+      }
+
+      .methods {
+        grid-template-columns: repeat(4, minmax(150px, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-tabs {
+        padding: 0 14px 12px;
+      }
+
+      .date-chip {
+        white-space: normal;
+      }
+
+      main {
+        padding: 18px 14px 32px;
+      }
+
+      .fact-grid,
+      .methods {
+        grid-template-columns: 1fr;
+      }
+
+      .score-panel,
+      .facts,
+      .explain,
+      .source {
+        padding: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.3 3.7 1.9 18.3a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"></path>
+              <path d="M12 8v5"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Stock Market Crash Warning Sign</h1>
+            <div class="subtitle">Bank of America's Bear Market Indicator · 美銀熊市指標</div>
+          </div>
+        </div>
+        <button class="lang-toggle" type="button" data-lang-toggle>繁體中文</button>
+        <div class="date-chip">Public-data snapshot · 2026-06-24</div>
+      </div>
+      <nav class="nav-tabs" aria-label="Warning indicator pages">
+        <a class="nav-tab active" href="bear-market-warning-app.html">1. BofA Bear Indicator</a>
+        <a class="nav-tab" href="market-divergence.html">2. Market Divergence</a>
+        <a class="nav-tab" href="dr-copper-decoupling.html">3. Dr. Copper Decoupling</a>
+        <a class="nav-tab" href="bond-vigilantes.html">4. Bond Vigilantes</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="overview">
+        <article class="panel score-panel">
+          <div class="score-top">
+            <div>
+              <div class="label">Composite number</div>
+              <h2 id="headline">5 of 7 red lights</h2>
+            </div>
+            <div class="status-pill" id="statusPill">Crash Warning</div>
+          </div>
+
+          <div class="gauge-wrap" aria-label="Risk gauge">
+            <div class="gauge">
+              <svg viewBox="0 0 220 132" role="img" aria-labelledby="gaugeTitle">
+                <title id="gaugeTitle">Bear market warning score gauge</title>
+                <path d="M30 110 A80 80 0 0 1 190 110" stroke="#dfe3e8" stroke-width="24" fill="none" stroke-linecap="round"></path>
+                <path d="M30 110 A80 80 0 0 1 73 39" stroke="#178752" stroke-width="24" fill="none" stroke-linecap="round"></path>
+                <path d="M75 38 A80 80 0 0 1 145 38" stroke="#c77d05" stroke-width="24" fill="none" stroke-linecap="round"></path>
+                <path d="M147 39 A80 80 0 0 1 190 110" stroke="#c83232" stroke-width="24" fill="none" stroke-linecap="round"></path>
+                <line id="needle" x1="110" y1="110" x2="110" y2="43" stroke="#111827" stroke-width="4" stroke-linecap="round"></line>
+                <circle cx="110" cy="110" r="8" fill="#111827"></circle>
+              </svg>
+              <div class="gauge-number">
+                <strong id="scoreNumber">71%</strong>
+                <span id="scoreText">High-risk red-light score</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="score-copy" id="summary">
+            A 70%+ reading means the dashboard is in the warning zone: risk appetite is stretched enough that disappointment can matter more than good news.
+          </p>
+        </article>
+
+        <article class="panel facts">
+          <div>
+            <div class="label">Figure</div>
+            <h2>Public BofA signal translated into a 7-light dashboard</h2>
+          </div>
+          <div class="fact-grid">
+            <div class="fact">
+              <strong>70%</strong>
+              <span>Latest reported BofA bear-market signposts triggered in June 2026.</span>
+            </div>
+            <div class="fact">
+              <strong>5/7</strong>
+              <span>Nearest seven-metric equivalent used by this app for the warning display.</span>
+            </div>
+            <div class="fact">
+              <strong>70%</strong>
+              <span>Warning threshold where valuation correction risk becomes prominent.</span>
+            </div>
+          </div>
+          <div class="bar-figure">
+            <div class="bar-track" aria-hidden="true"><div class="bar-marker" id="barMarker"></div></div>
+            <div class="bar-labels"><span>Low</span><span>Watch</span><span>Warning</span></div>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-title">
+        <div>
+          <div class="label">Methods</div>
+          <h2>Seven red-light components · 七項紅燈</h2>
+        </div>
+        <div class="method-count" id="methodCount">Click any card to cycle status</div>
+      </div>
+
+      <section class="methods" id="methods"></section>
+
+      <section class="details">
+        <article class="panel explain">
+          <h2>Explanation · 指標解讀</h2>
+          <p>
+            Bank of America’s bear-market signposts are used as a quantitative heat check. When many components turn red together, the market is more vulnerable because valuations, sentiment, breadth, and leadership are already priced for strong outcomes.
+          </p>
+          <p>
+            This application is a transparent public-data version. It does not claim to reproduce BofA’s proprietary model exactly; it maps public reporting into seven practical warning lights that an investor can monitor.
+          </p>
+          <div class="formula">
+            <code>Risk score = red lights / total lights × 100</code>
+            <code>0-29 low · 30-49 watch · 50-69 high · 70+ crash warning</code>
+          </div>
+          <div class="control-row">
+            <button class="toggle" id="resetBtn" type="button">Reset latest public setup</button>
+            <button class="toggle" id="allRedBtn" type="button">Stress test all red</button>
+          </div>
+        </article>
+
+        <article class="panel source">
+          <h2>Source Notes</h2>
+          <p>
+            The current number is based on public reporting, not a live Bank of America data feed. Update the cards when new BofA research or market data changes the signal.
+          </p>
+          <ol class="sources">
+            <li><a href="https://www.marketwatch.com/story/bofa-sees-red-flags-in-the-u-s-stock-market-heres-what-to-buy-now-4d7ba245" target="_blank" rel="noreferrer">MarketWatch, June 2026</a>: reported 70% of BofA bear-market signposts triggered, with concerns around speculation, growth expectations, dispersion, and tech leadership.</li>
+            <li><a href="https://www.businessinsider.com/stock-market-outlook-sell-signal-cash-levels-bofa-equity-allocation-2026-5" target="_blank" rel="noreferrer">Business Insider, May 2026</a>: reported BofA cash-rule and equity allocation warnings from the Global Fund Manager Survey.</li>
+            <li><a href="https://www.businessinsider.com/stock-market-crash-sell-warning-signals-sp500-outlook-rally-bofa-2025-6" target="_blank" rel="noreferrer">Business Insider, June 2025</a>: described BofA flow and breadth sell-signal thresholds.</li>
+          </ol>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultMethods = [
+      {
+        name: "Speculative leadership",
+        zh: "高本益比股票領漲",
+        status: "red",
+        detail: "High P/E stocks strongly outperform low P/E stocks, a classic sign of excessive optimism."
+      },
+      {
+        name: "Lofty growth expectations",
+        zh: "長期成長預期過高",
+        status: "red",
+        detail: "Long-term S&P 500 growth assumptions are high enough that earnings disappointment becomes dangerous."
+      },
+      {
+        name: "Market dispersion",
+        zh: "強弱股差距擴大",
+        status: "red",
+        detail: "The gap between winners and losers widens, showing a less stable rally underneath the index."
+      },
+      {
+        name: "Tech concentration",
+        zh: "科技股集中風險",
+        status: "red",
+        detail: "Megacap tech and AI-linked stocks do most of the lifting, increasing index fragility."
+      },
+      {
+        name: "Fund-manager cash rule",
+        zh: "基金經理現金水位",
+        status: "red",
+        detail: "Cash below 4% is a contrarian sell signal because investors have already deployed dry powder."
+      },
+      {
+        name: "Equity flow surge",
+        zh: "股票基金資金流入",
+        status: "amber",
+        detail: "Very strong equity inflows approach sell-signal territory when four-week flows reach about 1% of AUM."
+      },
+      {
+        name: "Breadth overbought",
+        zh: "市場廣度過熱",
+        status: "green",
+        detail: "When most global markets trade above both 50-day and 200-day averages, the rally can become crowded."
+      }
+    ];
+
+    let methods = JSON.parse(localStorage.getItem("bearWarningMethods") || "null") || defaultMethods;
+    const order = ["green", "amber", "red"];
+    const methodsEl = document.getElementById("methods");
+    const scoreNumber = document.getElementById("scoreNumber");
+    const headline = document.getElementById("headline");
+    const scoreText = document.getElementById("scoreText");
+    const summary = document.getElementById("summary");
+    const statusPill = document.getElementById("statusPill");
+    const needle = document.getElementById("needle");
+    const barMarker = document.getElementById("barMarker");
+
+    function scoreStatus(score) {
+      if (score >= 70) return ["Crash Warning", "#c83232", "A 70%+ reading means the dashboard is in the warning zone: risk appetite is stretched enough that disappointment can matter more than good news."];
+      if (score >= 50) return ["High Risk", "#c77d05", "A 50-69% reading points to elevated correction risk, but confirmation from more red lights is still needed."];
+      if (score >= 30) return ["Watch", "#157f97", "A 30-49% reading deserves monitoring, especially if valuation and breadth weaken together."];
+      return ["Low", "#178752", "A sub-30% reading suggests the red-light cluster is not broad enough to call a crash warning."];
+    }
+
+    function updateScore() {
+      const redCount = methods.filter((item) => item.status === "red").length;
+      const score = Math.round((redCount / methods.length) * 100);
+      const [label, color, copy] = scoreStatus(score);
+      const angle = -90 + (score / 100) * 180;
+
+      scoreNumber.textContent = `${score}%`;
+      headline.textContent = `${redCount} of ${methods.length} red lights`;
+      scoreText.textContent = `${label} red-light score`;
+      summary.textContent = copy;
+      statusPill.textContent = label;
+      statusPill.style.background = color;
+      needle.setAttribute("transform", `rotate(${angle} 110 110)`);
+      barMarker.style.left = `${score}%`;
+      localStorage.setItem("bearWarningMethods", JSON.stringify(methods));
+      setTimeout(() => window.warningDashboardTranslate?.(), 0);
+    }
+
+    function renderMethods() {
+      methodsEl.innerHTML = "";
+      methods.forEach((item, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `light-card ${item.status}`;
+        card.setAttribute("aria-label", `${item.name}, ${item.status}`);
+        card.innerHTML = `
+          <div class="light-head">
+            <div>
+              <h3>${item.name}</h3>
+              <p>${item.zh}</p>
+            </div>
+            <span class="light" aria-hidden="true"></span>
+          </div>
+          <p>${item.detail}</p>
+        `;
+        card.addEventListener("click", () => {
+          const next = order[(order.indexOf(item.status) + 1) % order.length];
+          methods[index] = { ...item, status: next };
+          renderMethods();
+          updateScore();
+        });
+        methodsEl.appendChild(card);
+      });
+      updateScore();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      methods = defaultMethods.map((item) => ({ ...item }));
+      renderMethods();
+    });
+
+    document.getElementById("allRedBtn").addEventListener("click", () => {
+      methods = methods.map((item) => ({ ...item, status: "red" }));
+      renderMethods();
+    });
+
+    renderMethods();
+  </script>
+  <script src="language-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dr. Copper Decoupling Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5e6875;
+      --line: #d9dde3;
+      --panel: #ffffff;
+      --back: #f4f6f8;
+      --green: #178752;
+      --amber: #c77d05;
+      --red: #c83232;
+      --navy: #20304a;
+      --cyan: #157f97;
+      --copper: #b56432;
+      --shadow: 0 14px 34px rgba(22, 31, 44, .11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(181, 100, 50, .1), rgba(21, 127, 151, .06) 38%, rgba(200, 50, 50, .08) 100%),
+        var(--back);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    header {
+      border-bottom: 1px solid rgba(23, 32, 42, .1);
+      background: rgba(255, 255, 255, .84);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--copper), var(--navy));
+      box-shadow: inset 0 -8px 18px rgba(0, 0, 0, .18);
+      flex: 0 0 auto;
+    }
+
+    .mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.3vw, 1.75rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .91rem;
+    }
+
+    .date-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .lang-toggle {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-weight: 760;
+      white-space: nowrap;
+      font-size: .9rem;
+    }
+
+    .lang-toggle:hover {
+      border-color: #9ea7b3;
+    }
+
+    .nav-tabs {
+      max-width: 1180px;
+      margin: -6px auto 0;
+      padding: 0 22px 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 11px;
+      text-decoration: none;
+      font-weight: 750;
+      font-size: .9rem;
+    }
+
+    .nav-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 22px 42px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(23, 32, 42, .11);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(290px, 390px) 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .score-panel {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 750;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: #fff;
+      background: var(--red);
+      font-size: .82rem;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .big-number {
+      display: grid;
+      gap: 6px;
+      padding: 8px 0 2px;
+    }
+
+    .big-number strong {
+      font-size: clamp(3.2rem, 11vw, 5.4rem);
+      line-height: .9;
+      letter-spacing: 0;
+    }
+
+    .big-number span {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .score-copy {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .figure-panel {
+      padding: 22px;
+      display: grid;
+      gap: 17px;
+    }
+
+    .decoupling-figure {
+      display: grid;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .line-chart {
+      width: 100%;
+      min-height: 286px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    .line-chart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .axis-text {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .grid-line {
+      stroke: #dfe3e8;
+      stroke-width: 1;
+    }
+
+    .zero-line {
+      stroke: #9ea7b3;
+      stroke-width: 1.5;
+      stroke-dasharray: 5 5;
+    }
+
+    .series {
+      fill: none;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .series.tech {
+      stroke: var(--cyan);
+    }
+
+    .series.copper {
+      stroke: var(--copper);
+    }
+
+    .series.demand {
+      stroke: var(--red);
+    }
+
+    .line-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 22px;
+      height: 4px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .legend-swatch.tech {
+      background: var(--cyan);
+    }
+
+    .legend-swatch.copper {
+      background: var(--copper);
+    }
+
+    .legend-swatch.demand {
+      background: var(--red);
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 112px;
+      background: #fbfcfd;
+    }
+
+    .fact strong {
+      display: block;
+      font-size: 1.65rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .fact span {
+      color: var(--muted);
+      line-height: 1.42;
+      font-size: .95rem;
+    }
+
+    .section-title {
+      margin: 28px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .check-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      min-height: 146px;
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .check-card.warning {
+      border-color: rgba(200, 50, 50, .38);
+    }
+
+    .check-card.watch {
+      border-color: rgba(199, 125, 5, .38);
+    }
+
+    .check-card.ok {
+      border-color: rgba(23, 135, 82, .38);
+    }
+
+    .check-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 5px rgba(23, 32, 42, .06);
+    }
+
+    .warning .dot {
+      background: var(--red);
+    }
+
+    .watch .dot {
+      background: var(--amber);
+    }
+
+    .ok .dot {
+      background: var(--green);
+    }
+
+    .check-card h3 {
+      font-size: .98rem;
+      line-height: 1.22;
+    }
+
+    .check-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.38;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+      gap: 18px;
+    }
+
+    .explain,
+    .inputs {
+      padding: 21px;
+    }
+
+    .explain h2,
+    .inputs h2 {
+      margin-bottom: 12px;
+    }
+
+    .explain p,
+    .inputs p {
+      color: var(--muted);
+      line-height: 1.58;
+      margin: 0 0 12px;
+    }
+
+    .formula {
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      border-radius: 8px;
+      padding: 13px;
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .formula code {
+      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      color: var(--navy);
+      white-space: normal;
+    }
+
+    .control-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .control {
+      display: grid;
+      gap: 7px;
+    }
+
+    .control label {
+      color: var(--muted);
+      font-weight: 740;
+      font-size: .9rem;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 58px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--copper);
+    }
+
+    .value-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      min-height: 34px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .toggle {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 38px;
+      justify-self: start;
+    }
+
+    .toggle:hover {
+      border-color: #9ea7b3;
+    }
+
+    @media (max-width: 1060px) {
+      .overview,
+      .details {
+        grid-template-columns: 1fr;
+      }
+
+      .checks {
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-tabs {
+        padding: 0 14px 12px;
+      }
+
+      .date-chip {
+        white-space: normal;
+      }
+
+      main {
+        padding: 18px 14px 32px;
+      }
+
+      .fact-grid,
+      .checks {
+        grid-template-columns: 1fr;
+      }
+
+      .score-panel,
+      .figure-panel,
+      .explain,
+      .inputs {
+        padding: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15.5 4.5c-1.5-1-5.5-1-7 0s-1.5 3.5 0 4.5 5.5 1 7 0 1.5-3.5 0-4.5Z"></path>
+              <path d="M8 8.5v9c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5v-9"></path>
+              <path d="M4 13h16"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Dr. Copper Decoupling</h1>
+            <div class="subtitle">Copper vs. tech optimism · 銅價與科技股背離</div>
+          </div>
+        </div>
+        <button class="lang-toggle" type="button" data-lang-toggle>繁體中文</button>
+        <div class="date-chip">Scenario dashboard · editable inputs</div>
+      </div>
+      <nav class="nav-tabs" aria-label="Warning indicator pages">
+        <a class="nav-tab" href="bear-market-warning-app.html">1. BofA Bear Indicator</a>
+        <a class="nav-tab" href="market-divergence.html">2. Market Divergence</a>
+        <a class="nav-tab active" href="dr-copper-decoupling.html">3. Dr. Copper Decoupling</a>
+        <a class="nav-tab" href="bond-vigilantes.html">4. Bond Vigilantes</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="overview">
+        <article class="panel score-panel">
+          <div class="score-top">
+            <div>
+              <div class="label">Decoupling number</div>
+              <h2 id="headline">Dangerous decoupling</h2>
+            </div>
+            <div class="status-pill" id="statusPill">Real-Demand Gap</div>
+          </div>
+
+          <div class="big-number">
+            <strong id="scoreNumber">85</strong>
+            <span id="scoreText">Copper-tech warning score out of 100</span>
+          </div>
+
+          <p class="score-copy" id="summary">
+            Tech stocks are pricing strong growth while copper is flat or falling. That gap warns that financial-market optimism may not be confirmed by real-economy demand.
+          </p>
+        </article>
+
+        <article class="panel figure-panel">
+          <div>
+            <div class="label">Figure</div>
+            <h2>Past 1 year monthly trend: tech, copper, demand</h2>
+          </div>
+          <div class="decoupling-figure">
+            <div class="line-chart" aria-label="Monthly line graph for Nasdaq tech index, copper price, and industrial demand proxy">
+              <svg viewBox="0 0 760 300" role="img" aria-labelledby="chartTitle chartDesc">
+                <title id="chartTitle">Past one-year monthly decoupling line graph</title>
+                <desc id="chartDesc">The chart compares 12 monthly values for Nasdaq tech index, copper price, and industrial demand proxy using indexed percentage returns.</desc>
+                <g id="chartGrid"></g>
+                <path class="series tech" id="techLine" d=""></path>
+                <path class="series copper" id="copperLine" d=""></path>
+                <path class="series demand" id="demandLine" d=""></path>
+                <g id="chartDots"></g>
+                <g id="chartLabels"></g>
+              </svg>
+            </div>
+            <div class="line-legend" aria-label="Line graph legend">
+              <span class="legend-item"><span class="legend-swatch tech"></span>Nasdaq / tech index <strong id="techFigure">+24%</strong></span>
+              <span class="legend-item"><span class="legend-swatch copper"></span>Copper price <strong id="copperFigure">-4%</strong></span>
+              <span class="legend-item"><span class="legend-swatch demand"></span>Industrial demand proxy <strong id="demandFigure">-2%</strong></span>
+            </div>
+          </div>
+          <div class="fact-grid">
+            <div class="fact">
+              <strong id="gapFact">28 pts</strong>
+              <span>Gap between tech optimism and copper-price confirmation.</span>
+            </div>
+            <div class="fact">
+              <strong>Dr.</strong>
+              <span>Copper is watched because construction, grids, factories, and transport all need the metal.</span>
+            </div>
+            <div class="fact">
+              <strong id="demandFact">-2%</strong>
+              <span>Industrial demand proxy used by this scenario page.</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="section-title">
+        <div>
+          <div class="label">Indicator checks</div>
+          <h2>Dr. Copper Decoupling · 銅價與科技股背離</h2>
+        </div>
+        <div class="label" id="checkCount">3 of 4 warnings active</div>
+      </div>
+
+      <section class="checks" id="checks"></section>
+
+      <section class="details">
+        <article class="panel explain">
+          <h2>Explanation · 指標解讀</h2>
+          <p>
+            Copper is called Dr. Copper because it often diagnoses the industrial economy. When infrastructure, manufacturing, power grids, and transport activity are strong, copper demand usually has a reason to rise.
+          </p>
+          <p>
+            The warning appears when technology stocks surge but copper prices are flat or falling. That means investors are paying for future growth while the real-world demand signal is not confirming the story.
+          </p>
+          <div class="formula">
+            <code>Decoupling gap = tech index return - copper price return</code>
+            <code>Warning zone = tech up strongly + copper flat/down + weak industrial demand</code>
+          </div>
+        </article>
+
+        <article class="panel inputs">
+          <h2>Editable Scenario Inputs</h2>
+          <p>
+            Adjust the six-month readings to test how the signal changes. These are scenario inputs, not a live commodity or Nasdaq feed.
+          </p>
+          <div class="control-grid">
+            <div class="control">
+              <label for="techReturn">Nasdaq / tech six-month return</label>
+              <div class="range-row">
+                <input id="techReturn" type="range" min="-25" max="45" value="24">
+                <span class="value-box" id="techValue">+24%</span>
+              </div>
+            </div>
+            <div class="control">
+              <label for="copperReturn">Copper six-month return</label>
+              <div class="range-row">
+                <input id="copperReturn" type="range" min="-30" max="35" value="-4">
+                <span class="value-box" id="copperValue">-4%</span>
+              </div>
+            </div>
+            <div class="control">
+              <label for="demandReturn">Industrial demand proxy</label>
+              <div class="range-row">
+                <input id="demandReturn" type="range" min="-20" max="20" value="-2">
+                <span class="value-box" id="demandValue">-2%</span>
+              </div>
+            </div>
+            <div class="control">
+              <label for="valuationHeat">Tech valuation heat</label>
+              <div class="range-row">
+                <input id="valuationHeat" type="range" min="0" max="100" value="75">
+                <span class="value-box" id="valuationValue">75</span>
+              </div>
+            </div>
+            <button class="toggle" id="resetBtn" type="button">Reset copper-decoupling scenario</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const controls = {
+      techReturn: document.getElementById("techReturn"),
+      copperReturn: document.getElementById("copperReturn"),
+      demandReturn: document.getElementById("demandReturn"),
+      valuationHeat: document.getElementById("valuationHeat")
+    };
+
+    const checksEl = document.getElementById("checks");
+    const statusPill = document.getElementById("statusPill");
+    const scoreNumber = document.getElementById("scoreNumber");
+    const headline = document.getElementById("headline");
+    const summary = document.getElementById("summary");
+
+    function signed(value) {
+      return `${value > 0 ? "+" : ""}${value}%`;
+    }
+
+    const chartMonths = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+    const chartW = 760;
+    const chartH = 300;
+    const chartPad = { top: 22, right: 24, bottom: 42, left: 46 };
+
+    function monthlySeries(finalReturn, curve) {
+      return chartMonths.map((_, index) => {
+        const t = index / (chartMonths.length - 1);
+        const wave = Math.sin(t * Math.PI * 2) * curve.wave;
+        const late = Math.max(0, t - 0.62) * curve.late;
+        return Number((finalReturn * Math.pow(t, curve.slope) + wave + late).toFixed(1));
+      });
+    }
+
+    function pathFor(values, minY, maxY) {
+      return values.map((value, index) => {
+        const x = chartPad.left + index * ((chartW - chartPad.left - chartPad.right) / (chartMonths.length - 1));
+        const y = chartPad.top + (maxY - value) * ((chartH - chartPad.top - chartPad.bottom) / (maxY - minY));
+        return `${index === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join(" ");
+    }
+
+    function renderChart(values) {
+      const series = {
+        tech: monthlySeries(values.techReturn, { slope: 1.25, wave: 1.6, late: 12 }),
+        copper: monthlySeries(values.copperReturn, { slope: 1.05, wave: 1.2, late: -2 }),
+        demand: monthlySeries(values.demandReturn, { slope: 1.0, wave: .7, late: -1.5 })
+      };
+      const allValues = Object.values(series).flat();
+      const minY = Math.min(-10, Math.floor(Math.min(...allValues) / 5) * 5);
+      const maxY = Math.max(30, Math.ceil(Math.max(...allValues) / 5) * 5);
+      const plotW = chartW - chartPad.left - chartPad.right;
+      const plotH = chartH - chartPad.top - chartPad.bottom;
+      const yToPixel = (value) => chartPad.top + (maxY - value) * (plotH / (maxY - minY));
+
+      document.getElementById("techLine").setAttribute("d", pathFor(series.tech, minY, maxY));
+      document.getElementById("copperLine").setAttribute("d", pathFor(series.copper, minY, maxY));
+      document.getElementById("demandLine").setAttribute("d", pathFor(series.demand, minY, maxY));
+
+      const yTicks = [maxY, Math.round((maxY + minY) / 2), 0, minY].filter((value, index, arr) => arr.indexOf(value) === index);
+      document.getElementById("chartGrid").innerHTML = yTicks.map((tick) => {
+        const y = yToPixel(tick);
+        const lineClass = tick === 0 ? "zero-line" : "grid-line";
+        return `<line class="${lineClass}" x1="${chartPad.left}" y1="${y.toFixed(1)}" x2="${chartW - chartPad.right}" y2="${y.toFixed(1)}"></line><text class="axis-text" x="8" y="${(y + 4).toFixed(1)}">${signed(tick)}</text>`;
+      }).join("");
+
+      document.getElementById("chartLabels").innerHTML = chartMonths.map((month, index) => {
+        const x = chartPad.left + index * (plotW / (chartMonths.length - 1));
+        const show = index % 2 === 0 || index === chartMonths.length - 1;
+        return show ? `<text class="axis-text" x="${x.toFixed(1)}" y="282" text-anchor="middle">${month}</text>` : "";
+      }).join("");
+
+      document.getElementById("chartDots").innerHTML = Object.entries(series).map(([name, points]) => {
+        return points.map((value, index) => {
+          const x = chartPad.left + index * (plotW / (chartMonths.length - 1));
+          const y = yToPixel(value);
+          return `<circle class="series-dot ${name}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${index === points.length - 1 ? 4.2 : 2.8}" fill="${name === "tech" ? "#157f97" : name === "copper" ? "#b56432" : "#c83232"}"></circle>`;
+        }).join("");
+      }).join("");
+    }
+
+    function buildChecks(values) {
+      const gap = values.techReturn - values.copperReturn;
+      return [
+        {
+          title: "Tech rally is aggressive",
+          zh: "科技股強勢上漲",
+          active: values.techReturn >= 20,
+          watch: values.techReturn >= 10,
+          text: "Nasdaq or tech leadership is expanding fast enough to price a strong growth story."
+        },
+        {
+          title: "Copper is flat or falling",
+          zh: "銅價停滯或下跌",
+          active: values.copperReturn <= 0,
+          watch: values.copperReturn < 8,
+          text: "Copper is not confirming the growth story with stronger industrial demand."
+        },
+        {
+          title: "Decoupling gap is wide",
+          zh: "金融樂觀與實體需求落差擴大",
+          active: gap >= 25,
+          watch: gap >= 15,
+          text: "Tech outperforms copper by enough to suggest a dangerous optimism gap."
+        },
+        {
+          title: "Real-demand proxy weak",
+          zh: "實體經濟需求疲弱",
+          active: values.demandReturn <= 0 && values.valuationHeat >= 65,
+          watch: values.demandReturn < 5 || values.valuationHeat >= 70,
+          text: "Weak industrial demand is especially concerning when tech valuation heat is high."
+        }
+      ];
+    }
+
+    function scoreStatus(score) {
+      if (score >= 75) return ["Real-Demand Gap", "#c83232", "Tech stocks are pricing strong growth while copper is flat or falling. That gap warns that financial-market optimism may not be confirmed by real-economy demand."];
+      if (score >= 55) return ["High Decoupling", "#c77d05", "Copper is lagging the tech rally enough to raise concern, especially if industrial demand keeps weakening."];
+      if (score >= 35) return ["Watch", "#157f97", "Some decoupling is visible, but copper and real-demand signals are not yet weak enough for a strong warning."];
+      return ["Confirmed Growth", "#178752", "Copper and real-demand signals are participating enough that this warning is muted."];
+    }
+
+    function update() {
+      const values = Object.fromEntries(Object.entries(controls).map(([key, input]) => [key, Number(input.value)]));
+      const gap = values.techReturn - values.copperReturn;
+      const checks = buildChecks(values);
+      const activeCount = checks.filter((check) => check.active).length;
+      const watchCount = checks.filter((check) => check.watch && !check.active).length;
+      const score = Math.min(100, Math.round(activeCount * 17 + watchCount * 6 + Math.max(0, gap - 12) * 0.45 + Math.max(0, values.valuationHeat - 55) * 0.28 + Math.max(0, 5 - values.demandReturn) * 0.55));
+      const [label, color, copy] = scoreStatus(score);
+
+      scoreNumber.textContent = score;
+      headline.textContent = label === "Real-Demand Gap" ? "Dangerous decoupling" : label;
+      summary.textContent = copy;
+      statusPill.textContent = label;
+      statusPill.style.background = color;
+      document.getElementById("checkCount").textContent = `${activeCount} of 4 warnings active`;
+
+      document.getElementById("techValue").textContent = signed(values.techReturn);
+      document.getElementById("copperValue").textContent = signed(values.copperReturn);
+      document.getElementById("demandValue").textContent = signed(values.demandReturn);
+      document.getElementById("valuationValue").textContent = values.valuationHeat;
+      document.getElementById("techFigure").textContent = signed(values.techReturn);
+      document.getElementById("copperFigure").textContent = signed(values.copperReturn);
+      document.getElementById("demandFigure").textContent = signed(values.demandReturn);
+      document.getElementById("gapFact").textContent = `${gap} pts`;
+      document.getElementById("demandFact").textContent = signed(values.demandReturn);
+      renderChart(values);
+
+      checksEl.innerHTML = "";
+      checks.forEach((check) => {
+        const state = check.active ? "warning" : check.watch ? "watch" : "ok";
+        const card = document.createElement("article");
+        card.className = `check-card ${state}`;
+        card.innerHTML = `
+          <div class="check-head">
+            <div>
+              <h3>${check.title}</h3>
+              <p>${check.zh}</p>
+            </div>
+            <span class="dot" aria-hidden="true"></span>
+          </div>
+          <p>${check.text}</p>
+        `;
+        checksEl.appendChild(card);
+      });
+      setTimeout(() => window.warningDashboardTranslate?.(), 0);
+    }
+
+    Object.values(controls).forEach((input) => input.addEventListener("input", update));
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      controls.techReturn.value = 24;
+      controls.copperReturn.value = -4;
+      controls.demandReturn.value = -2;
+      controls.valuationHeat.value = 75;
+      update();
+    });
+
+    update();
+  </script>
+  <script src="language-toggle.js"></script>
+</body>
+</html>
