@@ -17,6 +17,7 @@
     "2. Market Divergence": "2. 市場背離",
     "3. Dr. Copper Decoupling": "3. 銅博士背離",
     "4. Bond Vigilantes": "4. 債券義勇軍",
+    "5. Weekly Risk Brief": "5. 每週風險報告",
     "Composite number": "綜合數值",
     "Divergence number": "背離數值",
     "Decoupling number": "背離數值",
