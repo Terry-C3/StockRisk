@@ -63,3 +63,11 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid va
 .list a:hover{border-color:var(--accent)}
 .list .date{font-size:13px;color:var(--muted)}
 .list .title{font-weight:650;font-size:17px;margin:2px 0}
+body{line-height:1.8}
+.card li{margin:5px 0}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
+.pager a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.5}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
+.pager .next{text-align:right}
+@media (max-width:640px){.pager{grid-template-columns:1fr}.pager .none{display:none}.pager .next{text-align:left}}

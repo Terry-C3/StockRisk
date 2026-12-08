@@ -1,790 +1,253 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bear Market Warning Dashboard</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #17202a;
-      --muted: #5e6875;
-      --line: #d9dde3;
-      --panel: #ffffff;
-      --back: #f4f6f8;
-      --green: #178752;
-      --amber: #c77d05;
-      --red: #c83232;
-      --navy: #20304a;
-      --cyan: #157f97;
-      --shadow: 0 14px 34px rgba(22, 31, 44, .11);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background:
-        linear-gradient(135deg, rgba(32, 48, 74, .08), rgba(21, 127, 151, .06) 34%, rgba(200, 50, 50, .08) 100%),
-        var(--back);
-    }
-
-    button,
-    input {
-      font: inherit;
-    }
-
-    .app {
-      min-height: 100vh;
-      display: grid;
-      grid-template-rows: auto 1fr;
-    }
-
-    header {
-      border-bottom: 1px solid rgba(23, 32, 42, .1);
-      background: rgba(255, 255, 255, .82);
-      backdrop-filter: blur(16px);
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    .topbar {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      background: linear-gradient(135deg, var(--navy), var(--red));
-      box-shadow: inset 0 -8px 18px rgba(0, 0, 0, .18);
-      flex: 0 0 auto;
-    }
-
-    .mark svg {
-      width: 25px;
-      height: 25px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.15rem, 2.3vw, 1.75rem);
-      line-height: 1.08;
-      letter-spacing: 0;
-    }
-
-    .subtitle {
-      margin-top: 4px;
-      color: var(--muted);
-      font-size: .91rem;
-    }
-
-    .date-chip {
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 999px;
-      padding: 8px 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      font-size: .9rem;
-    }
-
-    .lang-toggle {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 8px 11px;
-      cursor: pointer;
-      font-weight: 760;
-      white-space: nowrap;
-      font-size: .9rem;
-    }
-
-    .lang-toggle:hover {
-      border-color: #9ea7b3;
-    }
-
-    .nav-tabs {
-      max-width: 1180px;
-      margin: -6px auto 0;
-      padding: 0 22px 14px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-tab {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 8px 11px;
-      text-decoration: none;
-      font-weight: 750;
-      font-size: .9rem;
-    }
-
-    .nav-tab.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #fff;
-    }
-
-    main {
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 26px 22px 42px;
-    }
-
-    .overview {
-      display: grid;
-      grid-template-columns: minmax(290px, 390px) 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid rgba(23, 32, 42, .11);
-      border-radius: 8px;
-      box-shadow: var(--shadow);
-    }
-
-    .score-panel {
-      padding: 24px;
-      display: grid;
-      grid-template-rows: auto auto 1fr;
-      gap: 14px;
-    }
-
-    .score-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      align-items: start;
-    }
-
-    .label {
-      color: var(--muted);
-      font-size: .82rem;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      font-weight: 750;
-    }
-
-    .status-pill {
-      border-radius: 999px;
-      padding: 7px 11px;
-      color: #fff;
-      background: var(--red);
-      font-size: .82rem;
-      font-weight: 760;
-      white-space: nowrap;
-    }
-
-    .gauge-wrap {
-      display: grid;
-      place-items: center;
-      padding: 6px 0 0;
-    }
-
-    .gauge {
-      width: min(290px, 100%);
-      aspect-ratio: 1.7;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .gauge svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .gauge-number {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 3px;
-      text-align: center;
-    }
-
-    .gauge-number strong {
-      display: block;
-      font-size: clamp(2.4rem, 8vw, 4rem);
-      line-height: .92;
-      letter-spacing: 0;
-    }
-
-    .gauge-number span {
-      color: var(--muted);
-      font-size: .92rem;
-    }
-
-    .score-copy {
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 0;
-    }
-
-    .facts {
-      padding: 22px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .fact-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .fact {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 15px;
-      min-height: 110px;
-      background: #fbfcfd;
-    }
-
-    .fact strong {
-      display: block;
-      font-size: 1.7rem;
-      line-height: 1;
-      margin-bottom: 8px;
-    }
-
-    .fact span {
-      color: var(--muted);
-      line-height: 1.42;
-      font-size: .95rem;
-    }
-
-    .bar-figure {
-      display: grid;
-      gap: 9px;
-    }
-
-    .bar-track {
-      height: 22px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--green) 0 29%, var(--amber) 30% 69%, var(--red) 70% 100%);
-      position: relative;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
-    }
-
-    .bar-marker {
-      position: absolute;
-      top: -6px;
-      width: 4px;
-      height: 34px;
-      border-radius: 99px;
-      background: #111827;
-      transform: translateX(-2px);
-      left: 71.4%;
-    }
-
-    .bar-labels {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: .82rem;
-    }
-
-    .section-title {
-      margin: 28px 0 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 16px;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: 0;
-    }
-
-    .method-count {
-      color: var(--muted);
-      font-size: .92rem;
-    }
-
-    .methods {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .light-card {
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 8px;
-      min-height: 145px;
-      padding: 14px;
-      display: grid;
-      align-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
-    }
-
-    .light-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 26px rgba(23, 32, 42, .12);
-    }
-
-    .light-card.red {
-      border-color: rgba(200, 50, 50, .35);
-    }
-
-    .light-card.amber {
-      border-color: rgba(199, 125, 5, .38);
-    }
-
-    .light-card.green {
-      border-color: rgba(23, 135, 82, .38);
-    }
-
-    .light-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: start;
-    }
-
-    .light {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      flex: 0 0 auto;
-      box-shadow: 0 0 0 5px rgba(23, 32, 42, .06);
-    }
-
-    .red .light {
-      background: var(--red);
-    }
-
-    .amber .light {
-      background: var(--amber);
-    }
-
-    .green .light {
-      background: var(--green);
-    }
-
-    .light-card h3 {
-      margin: 0;
-      font-size: .98rem;
-      line-height: 1.22;
-      letter-spacing: 0;
-    }
-
-    .light-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: .86rem;
-      line-height: 1.38;
-    }
-
-    .details {
-      display: grid;
-      grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
-      gap: 18px;
-    }
-
-    .explain {
-      padding: 21px;
-    }
-
-    .explain h2,
-    .source h2 {
-      margin-bottom: 12px;
-    }
-
-    .explain p,
-    .source p {
-      color: var(--muted);
-      line-height: 1.58;
-      margin: 0 0 12px;
-    }
-
-    .formula {
-      border: 1px solid var(--line);
-      background: #fbfcfd;
-      border-radius: 8px;
-      padding: 13px;
-      display: grid;
-      gap: 8px;
-      margin-top: 13px;
-    }
-
-    .formula code {
-      font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-      color: var(--navy);
-      white-space: normal;
-    }
-
-    .source {
-      padding: 21px;
-    }
-
-    .sources {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .sources a {
-      color: #0e6882;
-      font-weight: 700;
-    }
-
-    .control-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .toggle {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 8px 10px;
-      cursor: pointer;
-      font-weight: 700;
-      min-height: 38px;
-    }
-
-    .toggle:hover {
-      border-color: #9ea7b3;
-    }
-
-    @media (max-width: 1060px) {
-      .overview,
-      .details {
-        grid-template-columns: 1fr;
-      }
-
-      .methods {
-        grid-template-columns: repeat(4, minmax(150px, 1fr));
-      }
-    }
-
-    @media (max-width: 720px) {
-      .topbar {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav-tabs {
-        padding: 0 14px 12px;
-      }
-
-      .date-chip {
-        white-space: normal;
-      }
-
-      main {
-        padding: 18px 14px 32px;
-      }
-
-      .fact-grid,
-      .methods {
-        grid-template-columns: 1fr;
-      }
-
-      .score-panel,
-      .facts,
-      .explain,
-      .source {
-        padding: 17px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockRisk 股市風險觀測</title>
+<meta name="description" content="每日追蹤影響台股的美股新聞，依影響力、方向、確定性與影響期間評分。">
+<style>
+:root{
+  --bg:#fafaf8;--surface:#ffffff;--ink:#1d1f22;--muted:#63676e;--faint:#8b9097;--line:#e7e5df;
+  --accent:#2b4c6f;--accent-soft:#eef2f6;
+  --down:#b8382b;--down-soft:#fbefed;--up:#1f7a4d;--up-soft:#eaf5ef;--flat:#9a6a00;--flat-soft:#fbf3e2;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131518;--surface:#1b1e22;--ink:#e9e7e2;--muted:#a5a9af;--faint:#7d828a;--line:#2b2f35;
+    --accent:#93b6d8;--accent-soft:#1f2933;
+    --down:#ef8476;--down-soft:#35201d;--up:#6ccb9b;--up-soft:#18291f;--flat:#e2b65c;--flat-soft:#33291a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131518;--surface:#1b1e22;--ink:#e9e7e2;--muted:#a5a9af;--faint:#7d828a;--line:#2b2f35;
+  --accent:#93b6d8;--accent-soft:#1f2933;
+  --down:#ef8476;--down-soft:#35201d;--up:#6ccb9b;--up-soft:#18291f;--flat:#e2b65c;--flat-soft:#33291a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
+/* header */
+.site-head{border-bottom:1px solid var(--line);background:var(--surface)}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;letter-spacing:.01em}
+.brand span{color:var(--muted);font-weight:500;margin-left:6px;font-size:15px}
+.site-nav{display:flex;gap:18px;font-size:15px}
+.site-nav a{color:var(--muted);text-decoration:none}
+.site-nav a:hover{color:var(--ink)}
+
+/* intro */
+.intro{padding:44px 0 8px}
+.intro h1{font-size:30px;line-height:1.3;margin:0 0 8px;letter-spacing:.01em}
+.intro p{margin:0;color:var(--muted);font-size:16px}
+
+section{padding:32px 0}
+.section-title{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--faint);margin:0 0 14px;text-transform:uppercase}
+
+/* latest */
+.latest{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 22px}
+.meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;line-height:1.6}
+.tag.bearish{color:var(--down);background:var(--down-soft)}
+.tag.neutral{color:var(--flat);background:var(--flat-soft)}
+.tag.bullish{color:var(--up);background:var(--up-soft)}
+.latest h2{font-size:23px;line-height:1.45;margin:0 0 10px}
+.latest h2 a{color:var(--ink);text-decoration:none}
+.latest h2 a:hover{color:var(--accent)}
+.latest .summary{margin:0 0 20px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.stat{background:var(--surface);padding:12px 14px}
+.stat .l{font-size:13px;color:var(--muted)}
+.stat .v{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.4}
+.stat .d{font-size:14px;font-variant-numeric:tabular-nums}
+.d.down{color:var(--down)}.d.up{color:var(--up)}.d.flat{color:var(--muted)}
+.read-more{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;font-size:16px}
+.read-more:hover{text-decoration:underline}
+
+/* archive */
+.archive-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.archive-head .section-title{margin:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:3px 13px;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.month{font-size:15px;font-weight:600;color:var(--muted);margin:22px 0 6px}
+.month:first-of-type{margin-top:0}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{border-bottom:1px solid var(--line)}
+.rows a{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px 4px;color:var(--ink);text-decoration:none}
+.rows a:hover .t{color:var(--accent)}
+.rows .day{font-variant-numeric:tabular-nums;line-height:1.3}
+.rows .day b{display:block;font-size:18px}
+.rows .day small{color:var(--faint);font-size:13px}
+.rows .t{font-size:16px;line-height:1.5}
+.empty{color:var(--muted);padding:16px 0}
+
+/* dashboards */
+.dash{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.dash a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;text-decoration:none;color:var(--ink)}
+.dash a:hover{border-color:var(--accent)}
+.dash b{display:block;font-size:16px}
+.dash span{font-size:14px;color:var(--muted);line-height:1.6}
+
+.how{font-size:15px;color:var(--muted)}
+.how ul{padding-left:20px;margin:8px 0 0}
+.how li{margin:4px 0}
+
+footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 40px;font-size:14px;color:var(--faint)}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .site-nav{gap:14px;font-size:14px}
+  .brand span{display:none}
+  .intro{padding-top:32px}
+  .intro h1{font-size:25px}
+  .latest{padding:20px 18px 18px}
+  .latest h2{font-size:20px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .rows a{grid-template-columns:56px 1fr;row-gap:4px}
+  .rows .tag{grid-column:2;justify-self:start}
+  .dash{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="topbar">
-        <div class="brand">
-          <div class="mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.3 3.7 1.9 18.3a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"></path>
-              <path d="M12 8v5"></path>
-              <path d="M12 17h.01"></path>
-            </svg>
-          </div>
-          <div>
-            <h1>Stock Market Crash Warning Sign</h1>
-            <div class="subtitle">Bank of America's Bear Market Indicator · 美銀熊市指標</div>
-          </div>
-        </div>
-        <button class="lang-toggle" type="button" data-lang-toggle>繁體中文</button>
-        <div class="date-chip">Public-data snapshot · 2026-06-24</div>
-      </div>
-      <nav class="nav-tabs" aria-label="Warning indicator pages">
-        <a class="nav-tab active" href="bear-market-warning-app.html">1. BofA Bear Indicator</a>
-        <a class="nav-tab" href="market-divergence.html">2. Market Divergence</a>
-        <a class="nav-tab" href="dr-copper-decoupling.html">3. Dr. Copper Decoupling</a>
-        <a class="nav-tab" href="bond-vigilantes.html">4. Bond Vigilantes</a>
-        <a class="nav-tab" href="reports/index.html">5. Weekly Risk Brief</a>
-      </nav>
-    </header>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">StockRisk<span>股市風險觀測</span></a>
+    <nav class="site-nav" aria-label="主要導覽">
+      <a href="#latest">最新</a>
+      <a href="#archive">每日分析</a>
+      <a href="#dashboards">指標儀表板</a>
+    </nav>
+  </div>
+</header>
 
-    <main>
-      <section class="overview">
-        <article class="panel score-panel">
-          <div class="score-top">
-            <div>
-              <div class="label">Composite number</div>
-              <h2 id="headline">5 of 7 red lights</h2>
-            </div>
-            <div class="status-pill" id="statusPill">Crash Warning</div>
-          </div>
-
-          <div class="gauge-wrap" aria-label="Risk gauge">
-            <div class="gauge">
-              <svg viewBox="0 0 220 132" role="img" aria-labelledby="gaugeTitle">
-                <title id="gaugeTitle">Bear market warning score gauge</title>
-                <path d="M30 110 A80 80 0 0 1 190 110" stroke="#dfe3e8" stroke-width="24" fill="none" stroke-linecap="round"></path>
-                <path d="M30 110 A80 80 0 0 1 73 39" stroke="#178752" stroke-width="24" fill="none" stroke-linecap="round"></path>
-                <path d="M75 38 A80 80 0 0 1 145 38" stroke="#c77d05" stroke-width="24" fill="none" stroke-linecap="round"></path>
-                <path d="M147 39 A80 80 0 0 1 190 110" stroke="#c83232" stroke-width="24" fill="none" stroke-linecap="round"></path>
-                <line id="needle" x1="110" y1="110" x2="110" y2="43" stroke="#111827" stroke-width="4" stroke-linecap="round"></line>
-                <circle cx="110" cy="110" r="8" fill="#111827"></circle>
-              </svg>
-              <div class="gauge-number">
-                <strong id="scoreNumber">71%</strong>
-                <span id="scoreText">High-risk red-light score</span>
-              </div>
-            </div>
-          </div>
-
-          <p class="score-copy" id="summary">
-            A 70%+ reading means the dashboard is in the warning zone: risk appetite is stretched enough that disappointment can matter more than good news.
-          </p>
-        </article>
-
-        <article class="panel facts">
-          <div>
-            <div class="label">Figure</div>
-            <h2>Public BofA signal translated into a 7-light dashboard</h2>
-          </div>
-          <div class="fact-grid">
-            <div class="fact">
-              <strong>70%</strong>
-              <span>Latest reported BofA bear-market signposts triggered in June 2026.</span>
-            </div>
-            <div class="fact">
-              <strong>5/7</strong>
-              <span>Nearest seven-metric equivalent used by this app for the warning display.</span>
-            </div>
-            <div class="fact">
-              <strong>70%</strong>
-              <span>Warning threshold where valuation correction risk becomes prominent.</span>
-            </div>
-          </div>
-          <div class="bar-figure">
-            <div class="bar-track" aria-hidden="true"><div class="bar-marker" id="barMarker"></div></div>
-            <div class="bar-labels"><span>Low</span><span>Watch</span><span>Warning</span></div>
-          </div>
-        </article>
-      </section>
-
-      <div class="section-title">
-        <div>
-          <div class="label">Methods</div>
-          <h2>Seven red-light components · 七項紅燈</h2>
-        </div>
-        <div class="method-count" id="methodCount">Click any card to cycle status</div>
-      </div>
-
-      <section class="methods" id="methods"></section>
-
-      <section class="details">
-        <article class="panel explain">
-          <h2>Explanation · 指標解讀</h2>
-          <p>
-            Bank of America’s bear-market signposts are used as a quantitative heat check. When many components turn red together, the market is more vulnerable because valuations, sentiment, breadth, and leadership are already priced for strong outcomes.
-          </p>
-          <p>
-            This application is a transparent public-data version. It does not claim to reproduce BofA’s proprietary model exactly; it maps public reporting into seven practical warning lights that an investor can monitor.
-          </p>
-          <div class="formula">
-            <code>Risk score = red lights / total lights × 100</code>
-            <code>0-29 low · 30-49 watch · 50-69 high · 70+ crash warning</code>
-          </div>
-          <div class="control-row">
-            <button class="toggle" id="resetBtn" type="button">Reset latest public setup</button>
-            <button class="toggle" id="allRedBtn" type="button">Stress test all red</button>
-          </div>
-        </article>
-
-        <article class="panel source">
-          <h2>Source Notes</h2>
-          <p>
-            The current number is based on public reporting, not a live Bank of America data feed. Update the cards when new BofA research or market data changes the signal.
-          </p>
-          <ol class="sources">
-            <li><a href="https://www.marketwatch.com/story/bofa-sees-red-flags-in-the-u-s-stock-market-heres-what-to-buy-now-4d7ba245" target="_blank" rel="noreferrer">MarketWatch, June 2026</a>: reported 70% of BofA bear-market signposts triggered, with concerns around speculation, growth expectations, dispersion, and tech leadership.</li>
-            <li><a href="https://www.businessinsider.com/stock-market-outlook-sell-signal-cash-levels-bofa-equity-allocation-2026-5" target="_blank" rel="noreferrer">Business Insider, May 2026</a>: reported BofA cash-rule and equity allocation warnings from the Global Fund Manager Survey.</li>
-            <li><a href="https://www.businessinsider.com/stock-market-crash-sell-warning-signals-sp500-outlook-rally-bofa-2025-6" target="_blank" rel="noreferrer">Business Insider, June 2025</a>: described BofA flow and breadth sell-signal thresholds.</li>
-          </ol>
-        </article>
-      </section>
-    </main>
+<main class="wrap">
+  <div class="intro">
+    <h1>美股對台股風險觀測</h1>
+    <p>每個交易日整理影響台股的美股新聞，依影響力、方向、確定性與影響期間評分排序。</p>
   </div>
 
-  <script>
-    const defaultMethods = [
-      {
-        name: "Speculative leadership",
-        zh: "高本益比股票領漲",
-        status: "red",
-        detail: "High P/E stocks strongly outperform low P/E stocks, a classic sign of excessive optimism."
-      },
-      {
-        name: "Lofty growth expectations",
-        zh: "長期成長預期過高",
-        status: "red",
-        detail: "Long-term S&P 500 growth assumptions are high enough that earnings disappointment becomes dangerous."
-      },
-      {
-        name: "Market dispersion",
-        zh: "強弱股差距擴大",
-        status: "red",
-        detail: "The gap between winners and losers widens, showing a less stable rally underneath the index."
-      },
-      {
-        name: "Tech concentration",
-        zh: "科技股集中風險",
-        status: "red",
-        detail: "Megacap tech and AI-linked stocks do most of the lifting, increasing index fragility."
-      },
-      {
-        name: "Fund-manager cash rule",
-        zh: "基金經理現金水位",
-        status: "red",
-        detail: "Cash below 4% is a contrarian sell signal because investors have already deployed dry powder."
-      },
-      {
-        name: "Equity flow surge",
-        zh: "股票基金資金流入",
-        status: "amber",
-        detail: "Very strong equity inflows approach sell-signal territory when four-week flows reach about 1% of AUM."
-      },
-      {
-        name: "Breadth overbought",
-        zh: "市場廣度過熱",
-        status: "green",
-        detail: "When most global markets trade above both 50-day and 200-day averages, the rally can become crowded."
+  <section id="latest" aria-labelledby="latest-title">
+    <h2 class="section-title" id="latest-title">最新分析</h2>
+    <div id="latest-card"><p class="empty">載入中…</p></div>
+  </section>
+
+  <section id="archive" aria-labelledby="archive-title">
+    <div class="archive-head">
+      <h2 class="section-title" id="archive-title">每日風險分析</h2>
+      <div class="filters" role="group" aria-label="依判讀篩選">
+        <button class="filter" data-f="all" aria-pressed="true">全部</button>
+        <button class="filter" data-f="bearish" aria-pressed="false">偏空</button>
+        <button class="filter" data-f="neutral" aria-pressed="false">中性</button>
+        <button class="filter" data-f="bullish" aria-pressed="false">偏多</button>
+      </div>
+    </div>
+    <div id="archive-list"></div>
+    <noscript><p class="empty">請啟用 JavaScript 以顯示分析列表，或直接開啟 <a href="reports/">reports 資料夾</a>。</p></noscript>
+  </section>
+
+  <section id="dashboards" aria-labelledby="dash-title">
+    <h2 class="section-title" id="dash-title">指標儀表板</h2>
+    <div class="dash">
+      <a href="bear-market-warning-app.html"><b>1. 美銀熊市指標</b><span>七項紅燈組成的熊市警示</span></a>
+      <a href="market-divergence.html"><b>2. 市場背離</b><span>科技股領漲與市場廣度</span></a>
+      <a href="dr-copper-decoupling.html"><b>3. 銅博士背離</b><span>銅價與科技股樂觀情緒</span></a>
+      <a href="bond-vigilantes.html"><b>4. 債券義勇軍</b><span>殖利率與股市估值壓力</span></a>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 class="section-title" id="how-title">評分方式</h2>
+    每則新聞依四個面向評分，再綜合為優先等級：
+    <ul>
+      <li><b>影響力 1–5</b>：影響加權指數的範圍（台積電約占指數 41.5%）</li>
+      <li><b>方向</b>：利空、利多或多空交錯</li>
+      <li><b>確定性</b>：已確認、媒體報導或待定</li>
+      <li><b>影響期間</b>：立即、短期（1–4 週）或結構性（數月以上）</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">本網站內容僅供參考，不構成投資建議。分析由 Claude 協助整理。</div>
+</footer>
+
+<script src="reports/manifest.js"></script>
+<script>
+(function () {
+  var reports = (window.STOCKRISK_REPORTS || []).slice().sort(function (a, b) {
+    return a.date < b.date ? 1 : -1;
+  });
+  var WD = ["日", "一", "二", "三", "四", "五", "六"];
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function parts(d) {
+    var p = d.split("-").map(Number);
+    var dt = new Date(p[0], p[1] - 1, p[2]);
+    return { y: p[0], m: p[1], d: p[2], wd: WD[dt.getDay()] };
+  }
+  function tag(r) {
+    var v = /^(bearish|neutral|bullish)$/.test(r.verdict) ? r.verdict : "neutral";
+    return '<span class="tag ' + v + '">' + esc(r.label || "") + "</span>";
+  }
+
+  // latest
+  var latestEl = document.getElementById("latest-card");
+  if (!reports.length) {
+    latestEl.innerHTML = '<p class="empty">尚無分析。</p>';
+  } else {
+    var r = reports[0], p = parts(r.date);
+    var stats = (r.stats || []).slice(0, 4).map(function (s) {
+      var dir = /^(up|down|flat)$/.test(s.dir) ? s.dir : "flat";
+      return '<div class="stat"><div class="l">' + esc(s.label) + '</div><div class="v">' + esc(s.value) +
+        '</div><div class="d ' + dir + '">' + esc(s.delta) + "</div></div>";
+    }).join("");
+    latestEl.innerHTML =
+      '<article class="latest">' +
+        '<div class="meta-row"><time datetime="' + esc(r.date) + '">' + p.y + " 年 " + p.m + " 月 " + p.d + " 日（" + p.wd + "）</time>" + tag(r) + "</div>" +
+        '<h2><a href="' + esc(r.file) + '">' + esc(r.title) + "</a></h2>" +
+        '<p class="summary">' + esc(r.summary) + "</p>" +
+        (stats ? '<div class="stats">' + stats + "</div>" : "") +
+        '<a class="read-more" href="' + esc(r.file) + '">閱讀完整分析 →</a>' +
+      "</article>";
+  }
+
+  // archive
+  var listEl = document.getElementById("archive-list");
+  function render(filter) {
+    var items = reports.filter(function (r) { return filter === "all" || r.verdict === filter; });
+    if (!items.length) { listEl.innerHTML = '<p class="empty">沒有符合條件的分析。</p>'; return; }
+    var html = "", current = "";
+    items.forEach(function (r) {
+      var p = parts(r.date), key = p.y + "-" + p.m;
+      if (key !== current) {
+        if (current) html += "</ul>";
+        html += '<h3 class="month">' + p.y + " 年 " + p.m + ' 月</h3><ul class="rows">';
+        current = key;
       }
-    ];
-
-    let methods = JSON.parse(localStorage.getItem("bearWarningMethods") || "null") || defaultMethods;
-    const order = ["green", "amber", "red"];
-    const methodsEl = document.getElementById("methods");
-    const scoreNumber = document.getElementById("scoreNumber");
-    const headline = document.getElementById("headline");
-    const scoreText = document.getElementById("scoreText");
-    const summary = document.getElementById("summary");
-    const statusPill = document.getElementById("statusPill");
-    const needle = document.getElementById("needle");
-    const barMarker = document.getElementById("barMarker");
-
-    function scoreStatus(score) {
-      if (score >= 70) return ["Crash Warning", "#c83232", "A 70%+ reading means the dashboard is in the warning zone: risk appetite is stretched enough that disappointment can matter more than good news."];
-      if (score >= 50) return ["High Risk", "#c77d05", "A 50-69% reading points to elevated correction risk, but confirmation from more red lights is still needed."];
-      if (score >= 30) return ["Watch", "#157f97", "A 30-49% reading deserves monitoring, especially if valuation and breadth weaken together."];
-      return ["Low", "#178752", "A sub-30% reading suggests the red-light cluster is not broad enough to call a crash warning."];
-    }
-
-    function updateScore() {
-      const redCount = methods.filter((item) => item.status === "red").length;
-      const score = Math.round((redCount / methods.length) * 100);
-      const [label, color, copy] = scoreStatus(score);
-      const angle = -90 + (score / 100) * 180;
-
-      scoreNumber.textContent = `${score}%`;
-      headline.textContent = `${redCount} of ${methods.length} red lights`;
-      scoreText.textContent = `${label} red-light score`;
-      summary.textContent = copy;
-      statusPill.textContent = label;
-      statusPill.style.background = color;
-      needle.setAttribute("transform", `rotate(${angle} 110 110)`);
-      barMarker.style.left = `${score}%`;
-      localStorage.setItem("bearWarningMethods", JSON.stringify(methods));
-      setTimeout(() => window.warningDashboardTranslate?.(), 0);
-    }
-
-    function renderMethods() {
-      methodsEl.innerHTML = "";
-      methods.forEach((item, index) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = `light-card ${item.status}`;
-        card.setAttribute("aria-label", `${item.name}, ${item.status}`);
-        card.innerHTML = `
-          <div class="light-head">
-            <div>
-              <h3>${item.name}</h3>
-              <p>${item.zh}</p>
-            </div>
-            <span class="light" aria-hidden="true"></span>
-          </div>
-          <p>${item.detail}</p>
-        `;
-        card.addEventListener("click", () => {
-          const next = order[(order.indexOf(item.status) + 1) % order.length];
-          methods[index] = { ...item, status: next };
-          renderMethods();
-          updateScore();
-        });
-        methodsEl.appendChild(card);
-      });
-      updateScore();
-    }
-
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      methods = defaultMethods.map((item) => ({ ...item }));
-      renderMethods();
+      html += '<li><a href="' + esc(r.file) + '"><span class="day"><b>' + p.m + "/" + p.d +
+        "</b><small>週" + p.wd + '</small></span><span class="t">' + esc(r.title) + "</span>" + tag(r) + "</a></li>";
     });
-
-    document.getElementById("allRedBtn").addEventListener("click", () => {
-      methods = methods.map((item) => ({ ...item, status: "red" }));
-      renderMethods();
+    listEl.innerHTML = html + "</ul>";
+  }
+  render("all");
+  document.querySelectorAll(".filter").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".filter").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      render(btn.getAttribute("data-f"));
     });
-
-    renderMethods();
-  </script>
-  <script src="language-toggle.js"></script>
+  });
+})();
+</script>
 </body>
 </html>
