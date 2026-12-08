@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-09",
+    file: "reports/2026-12-09.html",
+    verdict: "bearish",
+    label: "開盤偏空",
+    title: "聯準會升息與輝達 10-Q 大限同日登場，台股開盤恐再測 3.9 萬點",
+    summary:
+      "美股週二收紅，但費半下跌 0.65%、台積電 ADR 跌 0.93%，台指期夜盤跌 101 點。外資現貨連三賣、期貨淨空約 9.7 萬口，加權指數仍在所有均線之下。聯準會決議、輝達 10-Q 期限與博通財報都在美東 12/9，結果要到台北週四清晨揭曉。",
+    stats: [
+      { label: "加權指數", value: "38,977", delta: "+0.23%", dir: "up" },
+      { label: "費半指數", value: "8,934", delta: "−0.65%", dir: "down" },
+      { label: "台積電 ADR", value: "$337.64", delta: "−0.93%", dir: "down" },
+      { label: "台指期夜盤", value: "−101 點", delta: "下跌", dir: "down" }
+    ]
+  },
+  {
     date: "2026-12-05",
     file: "reports/2026-12-05.html",
     verdict: "bearish",
