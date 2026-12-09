@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-10",
+    file: "reports/2026-12-10.html",
+    verdict: "bullish",
+    label: "開盤偏多",
+    title: "三大變數落地：費半大漲 3.3%、夜盤飆 1,071 點，台股可望跳空反彈",
+    summary:
+      "聯準會如預期升息 1 碼，輝達如期補交 10-Q 且未重編財報，博通財報與指引優於預期，費半大漲 3.29%、台指期夜盤漲 1,071 點至 39,695 點。不過外資現貨連四賣、期貨淨空約 9.7 萬口，夜盤點位仍在 5 日與 20 日均線之下，開高後須留意均線壓力與今晚美國 CPI。",
+    stats: [
+      { label: "加權指數", value: "38,633", delta: "−0.88%", dir: "down" },
+      { label: "費半指數", value: "9,228", delta: "+3.29%", dir: "up" },
+      { label: "台積電 ADR", value: "$341.43", delta: "+1.12%", dir: "up" },
+      { label: "台指期夜盤", value: "39,695", delta: "+2.77%", dir: "up" }
+    ]
+  },
+  {
     date: "2026-12-09",
     file: "reports/2026-12-09.html",
     verdict: "bearish",
