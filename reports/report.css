@@ -40,6 +40,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:center}
 .p-crit{background:var(--crit);color:var(--surface)}
 .p-high{background:var(--red-bg);color:var(--red)}
 .p-med{background:var(--amber-bg);color:var(--amber)}
+.p-low{background:var(--line);color:var(--muted)}
 .d-bear{color:var(--red);font-weight:600}.d-bull{color:var(--green);font-weight:600}.d-mix{color:var(--amber);font-weight:600}
 .bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:6px}
 .cards{display:grid;gap:14px}

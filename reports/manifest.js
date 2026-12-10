@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-11",
+    file: "reports/2026-12-11.html",
+    verdict: "bearish",
+    label: "開盤偏空",
+    title: "AI 融資警報加上升息陰影，美股重挫 3%、夜盤跌 1,273 點，台股恐跳空失守 3.8 萬",
+    summary:
+      "Nscale 因融資暫停 Anthropic 資料中心工程，加上 11 月 CPI 年增 3.7% 未降溫、聯準會預測明年續升息，道瓊重挫 1,586 點，費半跌 4.69%、台積電 ADR 跌 4.73%，台指期夜盤跌 1,273 點至 37,695 點。外資現貨連五賣、期貨淨空單升破 10 萬口，今天開盤恐跳空下殺，留意 38,000 點與夜盤低檔的承接力道；博通逆勢上漲，ASIC 族群相對抗跌。",
+    stats: [
+      { label: "加權指數", value: "38,880", delta: "+0.64%", dir: "up" },
+      { label: "費半指數", value: "8,795", delta: "−4.69%", dir: "down" },
+      { label: "台積電 ADR", value: "$324.26", delta: "−4.73%", dir: "down" },
+      { label: "台指期夜盤", value: "37,695", delta: "−3.27%", dir: "down" }
+    ]
+  },
+  {
     date: "2026-12-10",
     file: "reports/2026-12-10.html",
     verdict: "bullish",
