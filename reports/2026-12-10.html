@@ -135,6 +135,27 @@
 </div>
 
 <h2>技術面分析</h2>
+<script type="application/json" id="ta-data">
+{
+  "asOf": "12/9",
+  "close": 38633.29,
+  "levels": [
+    { "label": "60 日線", "value": 44305.37, "kind": "ma" },
+    { "label": "10 日線", "value": 40187.44, "kind": "ma" },
+    { "label": "20 日線", "value": 39977.92, "kind": "ma" },
+    { "label": "5 日線", "value": 39900.59, "kind": "ma" },
+    { "label": "台指期夜盤收盤", "value": 39695, "kind": "ref" },
+    { "label": "壓力 · 12/9 高點", "value": 38967.33, "kind": "resist" },
+    { "label": "支撐 · 12/9 低點", "value": 38323.20, "kind": "support" }
+  ],
+  "rsi": { "value": 40.94, "prev": 41.94 },
+  "kd": { "k": 35.02, "d": 52.75 },
+  "macd": { "dif": -1041.28, "dea": -1189.11, "hist": 147.82, "histPrev": 233.96 },
+  "futures": { "net": -97463, "change": -378 },
+  "unavailable": ["年線（240 日）"]
+}
+</script>
+<div class="ta-charts" id="ta-charts" hidden></div>
 <div class="cards">
 <article class="card">
   <h3>加權指數（12/9 收盤 38,633.29）</h3>
@@ -200,5 +221,6 @@
 </div>
 <script src="manifest.js"></script>
 <script src="nav.js"></script>
+<script src="ta.js"></script>
 </body>
 </html>
