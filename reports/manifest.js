@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-15",
+    file: "reports/2026-12-15.html",
+    verdict: "bearish",
+    label: "開盤偏空",
+    title: "美股倒 V 收黑、費半重挫 3.07%，夜盤跌 474 點，台股反彈恐中斷；甲骨文盤後大漲難抵 AI 疑慮",
+    summary:
+      "昨天台股盤中大漲 997 點後回吐近八成，收 37,028 點（+0.58%），外資終結連六賣、買超 249.07 億元。當晚美股開高走低，費半重挫 3.07%、台積電 ADR 跌 2.35%，台指期夜盤跌 474 點至 36,630 點，今天開盤恐跌回 37,000 點以下。甲骨文財報優於預期、盤後走高，但 AI 投資報酬疑慮、明天期貨結算與本週美光財報仍讓波動偏大。",
+    stats: [
+      { label: "加權指數", value: "37,028", delta: "+0.58%", dir: "up" },
+      { label: "費半指數", value: "8,886", delta: "−3.07%", dir: "down" },
+      { label: "台積電 ADR", value: "$323.20", delta: "−2.35%", dir: "down" },
+      { label: "台指期夜盤", value: "36,630", delta: "−1.28%", dir: "down" }
+    ]
+  },
+  {
     date: "2026-12-14",
     file: "reports/2026-12-14.html",
     verdict: "bullish",
