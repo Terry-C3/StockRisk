@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-16",
+    file: "reports/2026-12-16.html",
+    verdict: "bearish",
+    label: "開盤偏空",
+    title: "道瓊連五黑、輝達創今年新低，台積電 ADR 再跌 1.79%；台指期結算日，台股 3.6 萬點面臨考驗",
+    summary:
+      "昨天台股重挫 926 點收 36,102 點，投信賣超 213.99 億元創新高，外資也翻賣 89.77 億元。當晚甲骨文大漲 9.86% 仍難帶動美股，道瓊跌 1.62%、輝達跌 3.56% 創今年新低，台積電 ADR 跌 1.79%，台指期夜盤跌 196 點至 35,788 點。今天台指期結算，36,000 點恐再失守，關鍵支撐在 35,442 點前低；KD 已進入超賣區，留意跌深反彈。",
+    stats: [
+      { label: "加權指數", value: "36,102", delta: "−2.50%", dir: "down" },
+      { label: "費半指數", value: "8,840", delta: "−0.52%", dir: "down" },
+      { label: "台積電 ADR", value: "$317.41", delta: "−1.79%", dir: "down" },
+      { label: "台指期夜盤", value: "35,788", delta: "−0.54%", dir: "down" }
+    ]
+  },
+  {
     date: "2026-12-15",
     file: "reports/2026-12-15.html",
     verdict: "bearish",
