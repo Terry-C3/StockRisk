@@ -13,6 +13,21 @@
  */
 window.STOCKRISK_REPORTS = [
   {
+    date: "2026-12-17",
+    file: "reports/2026-12-17.html",
+    verdict: "bullish",
+    label: "開盤偏多",
+    title: "費半飆近 6%、台積電 ADR 漲 5.04%，夜盤大漲 935 點；台股 V 轉後可望開高，留意外資淨空單逼近 10 萬口",
+    summary:
+      "昨天台股盤中跌 1,254 點後 V 轉，收 36,866 點（+2.12%）。當晚費半大漲 5.99%、台積電 ADR 漲 5.04%，台指期夜盤漲 935 點至 37,849 點，今天可望開高並站回 5 日線 37,138 點。不過外資現貨僅買超 0.56 億元、期貨淨空單增至 99,571 口，加上央行決議、盧特尼克聽證與美光財報在即，慎防開高走低。",
+    stats: [
+      { label: "加權指數", value: "36,866", delta: "+2.12%", dir: "up" },
+      { label: "費半指數", value: "9,370", delta: "+5.99%", dir: "up" },
+      { label: "台積電 ADR", value: "$333.40", delta: "+5.04%", dir: "up" },
+      { label: "台指期夜盤", value: "37,849", delta: "+2.53%", dir: "up" }
+    ]
+  },
+  {
     date: "2026-12-16",
     file: "reports/2026-12-16.html",
     verdict: "bearish",
